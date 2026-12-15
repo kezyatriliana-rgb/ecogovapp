@@ -61,6 +61,13 @@ st.markdown(
     [data-testid="stSidebar"] [data-testid="stMetricValue"] {
         font-size: 1.35rem;
     }
+    /* Keep the Assessment page's right-hand live panel visible during scroll. */
+    div[data-testid="stColumn"]:has(.sticky-live-marker) {
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+        height: fit-content;
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -425,7 +432,6 @@ with st.sidebar:
     st.caption("Unseen test set: 65 firms · Accuracy 95% CI: 73.8%–90.8%")
  
     st.divider()
-    st.caption("EcoGov Analytics (Aiman, Mimi, Aqiel, Ajwad, Kezya")
     st.caption("Instrument sources: Zakaria (2017); Zakaria et al. (2021)")
     st.caption("BSD3523 · Machine Learning Project")
  
@@ -457,75 +463,79 @@ tab_assess, tab_results, tab_about = st.tabs(
 # ------------------
 # TAB 1: ASSESSMENT
 # ------------------
-# Widgets are drawn first so that st.session_state holds the latest answers
-# before the prediction is calculated below.
+# Layout-only change: assessment on the left, live prediction on the right.
 with tab_assess:
-    st.subheader("SME Organizational Assessment")
-    st.caption(
-        "Rate each statement based on the SME's current practices "
-        "(1 = Very Low · 2 = Low · 3 = Moderate · 4 = High · 5 = Very High). "
-        "Use the domain tabs below, then open **2. Prediction Results**. "
-        "For a quick demo, use the profiles in the sidebar."
-    )
- 
-    # Placeholder for a live result banner, filled in after prediction.
-    live_banner = st.container()
- 
-    domain_tabs = st.tabs(
-        [
-            f"{DOMAIN_ICONS[short]} {short} · {sum(len(i) for _, _, i in group)} items"
-            for _, short, group in CONSTRUCTS
-        ]
-    )
- 
-    for domain_tab, (domain_name, short_name, group) in zip(domain_tabs, CONSTRUCTS):
-        with domain_tab:
-            pillar = DOMAIN_PILLAR[short_name]
-            pill_class = "pill-social" if pillar.startswith("Social") else "pill-gov"
- 
-            head_left, head_right = st.columns([2, 1.2], gap="large")
-            with head_left:
-                st.markdown(f"#### {domain_name}")
-                st.markdown(
-                    f'<span class="pill {pill_class}">ESG pillar: {pillar}</span>',
-                    unsafe_allow_html=True,
-                )
-            with head_right:
-                st.select_slider(
-                    "Quick-fill this whole domain",
-                    options=[1, 2, 3, 4, 5],
-                    format_func=lambda v: f"{v} · {LIKERT_LABELS[v]}",
-                    key=f"fill_{short_name}",
-                )
-                st.button(
-                    f"Apply to all {short_name} items",
-                    on_click=set_domain_items,
-                    args=(short_name,),
-                    key=f"apply_{short_name}",
-                )
- 
-            for construct_code, construct_title, item_codes in group:
-                current_mean = float(
-                    np.mean([st.session_state[item] for item in item_codes])
-                )
-                key_flag = " ⭐ key predictor" if construct_code in KEY_PREDICTORS else ""
- 
-                with st.expander(
-                    f"{construct_title} ({construct_code}) · "
-                    f"{len(item_codes)} items{key_flag}",
-                    expanded=False,
-                ):
-                    st.caption(f"Current construct mean: **{current_mean:.2f} / 5.00**")
-                    for question_code in item_codes:
-                        st.select_slider(
-                            label=f"**{question_code}** · {get_question_text(question_code)}",
-                            options=[1, 2, 3, 4, 5],
-                            format_func=lambda value: f"{value} · {LIKERT_LABELS[value]}",
-                            key=question_code,
-                            on_change=mark_custom,
-                        )
- 
- 
+    assessment_col, live_col = st.columns([1.65, 1], gap="large")
+
+    with assessment_col:
+        st.subheader("SME Organizational Assessment")
+        st.caption(
+            "Rate each statement based on the SME's current practices "
+            "(1 = Very Low · 2 = Low · 3 = Moderate · 4 = High · 5 = Very High). "
+            "Use the domain tabs below, then open **2. Prediction Results**. "
+            "For a quick demo, use the profiles in the sidebar."
+        )
+
+        domain_tabs = st.tabs(
+            [
+                f"{DOMAIN_ICONS[short]} {short} · {sum(len(i) for _, _, i in group)} items"
+                for _, short, group in CONSTRUCTS
+            ]
+        )
+
+        for domain_tab, (domain_name, short_name, group) in zip(domain_tabs, CONSTRUCTS):
+            with domain_tab:
+                pillar = DOMAIN_PILLAR[short_name]
+                pill_class = "pill-social" if pillar.startswith("Social") else "pill-gov"
+
+                head_left, head_right = st.columns([2, 1.2], gap="large")
+                with head_left:
+                    st.markdown(f"#### {domain_name}")
+                    st.markdown(
+                        f'<span class="pill {pill_class}">ESG pillar: {pillar}</span>',
+                        unsafe_allow_html=True,
+                    )
+                with head_right:
+                    st.select_slider(
+                        "Quick-fill this whole domain",
+                        options=[1, 2, 3, 4, 5],
+                        format_func=lambda v: f"{v} · {LIKERT_LABELS[v]}",
+                        key=f"fill_{short_name}",
+                    )
+                    st.button(
+                        f"Apply to all {short_name} items",
+                        on_click=set_domain_items,
+                        args=(short_name,),
+                        key=f"apply_{short_name}",
+                    )
+
+                for construct_code, construct_title, item_codes in group:
+                    current_mean = float(
+                        np.mean([st.session_state[item] for item in item_codes])
+                    )
+                    key_flag = " ⭐ key predictor" if construct_code in KEY_PREDICTORS else ""
+
+                    with st.expander(
+                        f"{construct_title} ({construct_code}) · "
+                        f"{len(item_codes)} items{key_flag}",
+                        expanded=False,
+                    ):
+                        st.caption(f"Current construct mean: **{current_mean:.2f} / 5.00**")
+                        for question_code in item_codes:
+                            st.select_slider(
+                                label=f"**{question_code}** · {get_question_text(question_code)}",
+                                options=[1, 2, 3, 4, 5],
+                                format_func=lambda value: f"{value} · {LIKERT_LABELS[value]}",
+                                key=question_code,
+                                on_change=mark_custom,
+                            )
+
+    with live_col:
+        # CSS uses this marker to keep the right-hand prediction column visible while scrolling.
+        st.markdown('<div class="sticky-live-marker"></div>', unsafe_allow_html=True)
+        live_panel = st.empty()
+
+
 # ---------------------------------------------------------
 # CALCULATE MODEL OUTPUT FROM THE LATEST ANSWERS
 # ---------------------------------------------------------
@@ -549,18 +559,25 @@ result_css = "result-high" if prediction == 1 else "result-low"
 result_icon = "🟢" if prediction == 1 else "🟠"
  
  
-# Fill the live banner at the top of the Assessment tab.
-with live_banner:
+# Fill the sticky live prediction panel after calculating the latest model output.
+with live_panel.container():
     with st.container(border=True):
-        banner_left, banner_right = st.columns([2.2, 1])
-        with banner_left:
-            st.markdown(
-                f"**Live prediction:** {result_icon} {result_label(prediction)}"
-            )
-            if high_probability is not None:
-                st.progress(min(max(high_probability, 0.0), 1.0))
-        with banner_right:
-            st.metric("P(High OP)", probability_text(high_probability))
+        st.markdown("#### ⚡ Live Prediction")
+        st.markdown(f"**{result_icon} {result_label(prediction)}**")
+        st.metric("Probability of High OP", probability_text(high_probability))
+        if high_probability is not None:
+            st.progress(min(max(high_probability, 0.0), 1.0))
+        st.metric(
+            "Average of 14 constructs",
+            f"{np.mean(list(construct_scores.values())):.2f} / 5",
+        )
+
+    with st.container(border=True):
+        st.markdown("#### 🌍 ESG Pillar Overview")
+        st.metric("Social (S) · HRM", f"{social_score:.2f} / 5")
+        st.caption(f"Level: {score_level(social_score)}")
+        st.metric("Governance (G) · EO, OI and MT", f"{governance_score:.2f} / 5")
+        st.caption(f"Level: {score_level(governance_score)}")
  
  
 # --------------------------
@@ -608,38 +625,42 @@ with tab_results:
         "causes higher performance."
     )
  
-    st.markdown("#### 🌍 ESG pillar view")
-    esg_left, esg_right = st.columns(2, gap="large")
-    with esg_left:
-        with st.container(border=True):
-            st.markdown("**🌱 Social (S)**: HR practices")
-            st.metric("HRM average", f"{social_score:.2f} / 5", help="Mean of HJD, HSE, HTR, HPA, HCO, HCIS.")
-            st.caption(f"Level: {score_level(social_score)}")
-    with esg_right:
-        with st.container(border=True):
-            st.markdown("**🏛️ Governance (G)**: EO, innovation and managerial ties")
-            st.metric(
-                "EO + OI + MT average",
-                f"{governance_score:.2f} / 5",
-                help="Mean of the 8 Governance constructs (EINN, EPRO, ERT, OIMI, OIDI, OICI, MTM, MTG).",
-            )
-            st.caption(f"Level: {score_level(governance_score)}")
+    dashboard_left, dashboard_right = st.columns([1, 1.15], gap="large")
+
+    with dashboard_left:
+            st.markdown("#### 🌍 ESG pillar view")
+            esg_left, esg_right = st.columns(2, gap="large")
+            with esg_left:
+                with st.container(border=True):
+                    st.markdown("**🌱 Social (S)**: HR practices")
+                    st.metric("HRM average", f"{social_score:.2f} / 5", help="Mean of HJD, HSE, HTR, HPA, HCO, HCIS.")
+                    st.caption(f"Level: {score_level(social_score)}")
+            with esg_right:
+                with st.container(border=True):
+                    st.markdown("**🏛️ Governance (G)**: EO, innovation and managerial ties")
+                    st.metric(
+                        "EO + OI + MT average",
+                        f"{governance_score:.2f} / 5",
+                        help="Mean of the 8 Governance constructs (EINN, EPRO, ERT, OIMI, OIDI, OICI, MTM, MTG).",
+                    )
+                    st.caption(f"Level: {score_level(governance_score)}")
  
-    st.markdown("#### 📊 Domain profile")
-    st.caption("Average score of each survey domain on the 1–5 scale.")
-    with st.container(border=True):
-        for domain_code, domain_score in domain_scores.items():
-            label_col, bar_col, value_col = st.columns([1.6, 3, 0.8])
-            with label_col:
-                st.markdown(
-                    f"{DOMAIN_ICONS[domain_code]} **{DOMAIN_NAMES[domain_code]}**  \n"
-                    f'<span class="muted">{DOMAIN_PILLAR[domain_code]}</span>',
-                    unsafe_allow_html=True,
-                )
-            with bar_col:
-                st.progress(min(max(domain_score / 5.0, 0.0), 1.0))
-            with value_col:
-                st.markdown(f"**{domain_score:.2f}** / 5")
+    with dashboard_right:
+            st.markdown("#### 📊 Domain profile")
+            st.caption("Average score of each survey domain on the 1–5 scale.")
+            with st.container(border=True):
+                for domain_code, domain_score in domain_scores.items():
+                    label_col, bar_col, value_col = st.columns([1.6, 3, 0.8])
+                    with label_col:
+                        st.markdown(
+                            f"{DOMAIN_ICONS[domain_code]} **{DOMAIN_NAMES[domain_code]}**  \n"
+                            f'<span class="muted">{DOMAIN_PILLAR[domain_code]}</span>',
+                            unsafe_allow_html=True,
+                        )
+                    with bar_col:
+                        st.progress(min(max(domain_score / 5.0, 0.0), 1.0))
+                    with value_col:
+                        st.markdown(f"**{domain_score:.2f}** / 5")
  
     st.markdown("#### ⭐ Key predictors in the Champion model")
     st.caption(
@@ -811,3 +832,4 @@ st.caption(
     "BSD3523 Machine Learning Project · "
     "Instrument sources: Zakaria (2017); Zakaria et al. (2021)"
 )
+ 
