@@ -432,6 +432,7 @@ with st.sidebar:
     st.caption("Unseen test set: 65 firms · Accuracy 95% CI: 73.8%–90.8%")
  
     st.divider()
+    st.caption("EcoGov Analytics (Aiman, Mimi, Aqiel, Ajwad, Kezya)")
     st.caption("Instrument sources: Zakaria (2017); Zakaria et al. (2021)")
     st.caption("BSD3523 · Machine Learning Project")
  
