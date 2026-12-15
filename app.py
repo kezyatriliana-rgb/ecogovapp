@@ -439,6 +439,7 @@ with st.sidebar:
     st.caption("Unseen test set: 65 firms · Accuracy 95% CI: 73.8%–90.8%")
  
     st.divider()
+    st.caption("EcoGov Analytics (Aiman, Mimi, Aqiel, Ajwad, Kezya)")
     st.caption("Instrument sources: Zakaria (2017); Zakaria et al. (2021)")
     st.caption("BSD3523 · Machine Learning Project")
  
@@ -639,12 +640,12 @@ with tab_results:
             esg_left, esg_right = st.columns(2, gap="large")
             with esg_left:
                 with st.container(border=True, key="esg-social-card"):
-                    st.markdown("**🌱 Social (S)**: HR practices")
+                    st.markdown("**🌱 Social (S)**: HRM")
                     st.metric("HRM average", f"{social_score:.2f} / 5", help="Mean of HJD, HSE, HTR, HPA, HCO, HCIS.")
                     st.caption(f"Level: {score_level(social_score)}")
             with esg_right:
                 with st.container(border=True, key="esg-governance-card"):
-                    st.markdown("**🏛️ Governance (G)**: EO, innovation and managerial ties")
+                    st.markdown("**🏛️ Governance (G)**: EO, OI, and MT")
                     st.metric(
                         "EO + OI + MT average",
                         f"{governance_score:.2f} / 5",
