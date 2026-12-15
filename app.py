@@ -237,6 +237,9 @@ for question_code in ALL_QUESTION_CODES:
     if question_code not in st.session_state:
         st.session_state[question_code] = 3
  
+for domain_code in DOMAIN_GROUPS:
+    st.session_state.setdefault(f"fill_{domain_code}", 3)
+
 if "active_profile" not in st.session_state:
     st.session_state["active_profile"] = "Custom (default answers = 3)"
  
@@ -245,6 +248,8 @@ def set_all_items(value, profile_name):
     """Callback: set every one of the 57 items to the same Likert value."""
     for code in ALL_QUESTION_CODES:
         st.session_state[code] = value
+    for domain_code in DOMAIN_GROUPS:
+        st.session_state[f"fill_{domain_code}"] = value
     st.session_state["active_profile"] = profile_name
  
  
@@ -361,24 +366,28 @@ with st.sidebar:
         on_click=set_all_items,
         args=(2, "Weak firm (all = 2)"),
         key="preset_weak",
+        use_container_width=True,
     )
     st.button(
         "🟡 Average firm (all answers = 3)",
         on_click=set_all_items,
         args=(3, "Average firm (all = 3)"),
         key="preset_avg",
+        use_container_width=True,
     )
     st.button(
         "🟢 Strong firm (all answers = 4)",
         on_click=set_all_items,
         args=(4, "Strong firm (all = 4)"),
         key="preset_strong",
+        use_container_width=True,
     )
     st.button(
         "↺ Reset assessment",
         on_click=set_all_items,
         args=(3, "Custom (default answers = 3)"),
         key="preset_reset",
+        use_container_width=True,
     )
  
     st.caption(f"Current profile: **{st.session_state['active_profile']}**")
@@ -426,13 +435,13 @@ with st.sidebar:
 st.title("EcoGov Analytics")
 st.markdown(
     '<div class="hero-subtitle">'
-    "Predicting Malaysian SME performance from Human Resources Management, Entrepreneurial "
+    "Predicting Malaysian SME performance from Human Resource Management, Entrepreneurial "
     "Orientation, Organizational Innovation and Managerial Ties"
     "</div>",
     unsafe_allow_html=True,
 )
 st.markdown(
-    '<span class="pill pill-social">🌱 Social (S): Humah Resources Management</span>'
+    '<span class="pill pill-social">🌱 Social (S): Human Resource Management</span>'
     '<span class="pill pill-gov">🏛️ Governance (G): Entrepreneurial Orientation · Organizational Innovation · Managerial Ties</span>'
     '<span class="pill">57 survey items → 14 constructs</span>'
     '<span class="pill">Champion XGBoost</span>',
@@ -484,7 +493,6 @@ with tab_assess:
                 st.select_slider(
                     "Quick-fill this whole domain",
                     options=[1, 2, 3, 4, 5],
-                    value=3,
                     format_func=lambda v: f"{v} · {LIKERT_LABELS[v]}",
                     key=f"fill_{short_name}",
                 )
@@ -503,9 +511,10 @@ with tab_assess:
  
                 with st.expander(
                     f"{construct_title} ({construct_code}) · "
-                    f"{len(item_codes)} items · current mean {current_mean:.2f}{key_flag}",
+                    f"{len(item_codes)} items{key_flag}",
                     expanded=False,
                 ):
+                    st.caption(f"Current construct mean: **{current_mean:.2f} / 5.00**")
                     for question_code in item_codes:
                         st.select_slider(
                             label=f"**{question_code}** · {get_question_text(question_code)}",
@@ -674,6 +683,7 @@ with tab_results:
     st.dataframe(
         table,
         hide_index=True,
+        use_container_width=True,
         height=35 * (len(table) + 1) + 3,
         column_config={
             "Score (1–5)": st.column_config.ProgressColumn(
@@ -772,7 +782,7 @@ with tab_about:
                 ],
             }
         )
-        st.dataframe(metrics_table, hide_index=True)
+        st.dataframe(metrics_table, hide_index=True, use_container_width=True)
  
     with perf_right:
         st.markdown("#### Confusion matrix")
@@ -784,7 +794,7 @@ with tab_about:
             index=["Actual 0 (Low/Mod)", "Actual 1 (High)"],
             columns=["Predicted 0", "Predicted 1"],
         )
-        st.dataframe(confusion_table)
+        st.dataframe(confusion_table, use_container_width=True)
         st.caption(
             "High precision with lower recall: the model rarely labels a "
             "Low/Moderate firm as High OP (2 false positives), but misses some "
@@ -796,7 +806,7 @@ with tab_about:
 # -------
 st.divider()
 st.caption(
-    "EcoGov Analytics · BSD3523 Machine Learning Project · "
+    "EcoGov Analytics (Aiman, Mimi, Aqiel, Ajwad, Kezya) · "
+    "BSD3523 Machine Learning Project · "
     "Instrument sources: Zakaria (2017); Zakaria et al. (2021)"
 )
- 
