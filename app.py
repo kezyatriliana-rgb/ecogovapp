@@ -61,10 +61,10 @@ st.markdown(
     /* Keep both ESG pillar cards at the same height. */
     .st-key-esg-social-card [data-testid="stVerticalBlockBorderWrapper"],
     .st-key-esg-governance-card [data-testid="stVerticalBlockBorderWrapper"] {
-    min-height: 220px;
-    height: 220px;
-    box-sizing: border-box;
-}
+        min-height: 220px;
+        height: 220px;
+        box-sizing: border-box;
+    }
     [data-testid="stSidebar"] [data-testid="stMetricValue"] {
         font-size: 1.35rem;
     }
